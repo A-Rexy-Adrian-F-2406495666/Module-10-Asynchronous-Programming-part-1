@@ -1,10 +1,10 @@
 use futures::{
     future::{BoxFuture, FutureExt},
-    task::{waker_ref, ArcWake},
+    task::{ArcWake, waker_ref},
 };
 use std::{
     future::Future,
-    sync::mpsc::{sync_channel, Receiver, SyncSender},
+    sync::mpsc::{Receiver, SyncSender, sync_channel},
     sync::{Arc, Mutex},
     task::Context,
     time::Duration,
@@ -54,7 +54,9 @@ impl Spawner {
             future: Mutex::new(Some(future)),
             task_sender: self.task_sender.clone(),
         });
-        self.task_sender.try_send(task).expect("too many tasks queued");
+        self.task_sender
+            .try_send(task)
+            .expect("too many tasks queued");
     }
 }
 
@@ -103,6 +105,20 @@ fn main() {
         // Wait for our timer future to complete after two seconds.
         TimerFuture::new(Duration::new(2, 0)).await;
         println!("Rexy's computer: done!");
+    });
+
+    spawner.spawn(async {
+        println!("Rexy's computer: howdy2!");
+        // Wait for our timer future to complete after two seconds.
+        TimerFuture::new(Duration::new(2, 0)).await;
+        println!("Rexy's computer: done2!");
+    });
+
+    spawner.spawn(async {
+        println!("Rexy's computer: howdy3!");
+        // Wait for our timer future to complete after two seconds.
+        TimerFuture::new(Duration::new(2, 0)).await;
+        println!("Rexy's computer: done3!");
     });
 
     println!("Rexy's computer: hey hey");
